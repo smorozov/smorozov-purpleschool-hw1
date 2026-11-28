@@ -17,12 +17,12 @@ class PostRepository:
 
     async def create(self):
         post = Post(
-            title="Новая публикация"
+            content="Контент новой публикация"
         )
         self.session.add(post)
         await self.session.commit()
         await self.session.refresh(post)
-        logger.info(f"Post '{post.title}' is created")
+        logger.info(f"Post with content '{post.content}' is created")
 
 def get_post_repository(session: DbSessionDeps) -> PostRepository:
     return PostRepository(session)
