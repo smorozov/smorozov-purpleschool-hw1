@@ -17,8 +17,7 @@ class PostRepository:
 
     async def create(self):
         post = Post(
-            title="Новая публикация",
-            created_at="PurpleSchool"
+            title="Новая публикация"
         )
         self.session.add(post)
         await self.session.commit()

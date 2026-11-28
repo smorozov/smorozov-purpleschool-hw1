@@ -13,7 +13,7 @@ type TaskPathDeps = Annotated[PostPath, Depends()]
 
 Content = Annotated[
     str,
-    StringConstraints(strip_whitespace=True, min_length=1),
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=280),
     Field(
         description="Текст публикации.",
     ),
