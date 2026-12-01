@@ -2,6 +2,8 @@ import logging
 from typing import Annotated
 
 from fastapi import Depends
+from sqlalchemy import select
+from sqlalchemy.sql.functions import count
 
 from app.core.db import DbSessionDeps
 from app.posts.model import Post
@@ -12,17 +14,32 @@ class PostRepository:
     def __init__(self, session: DbSessionDeps):
         self.session = session
 
-    def get_by_id(self, post_id: int):
-        return post_id
+    async def get_by_id(self, post_id: int) -> Post | None:
+        return await self.session.get(Post, post_id)
 
-    async def create(self):
-        post = Post(
-            content="Контент новой публикация"
-        )
+    async def save(self, post: Post) -> Post:
         self.session.add(post)
         await self.session.commit()
         await self.session.refresh(post)
-        logger.info(f"Post with content '{post.content}' is created")
+        return post
+
+    async def delete(self, post: Post) -> None:
+        await self.session.delete(post)
+        await self.session.commit()
+
+    async def list(self, offset: int = 0, limit: int = 20) -> tuple[list[Post], int]:
+        count_query = select(count()).select_from(Post).where(Post.is_deleted==False)
+        count_query = count_query.offset(offset).limit(limit)
+        query = select(Post).where(Post.is_deleted==False)
+
+        total_result = await self.session.execute(count_query)
+        total = total_result.scalar_one()
+
+        query = query.order_by(Post.created_at).offset(offset).limit(limit)
+
+        result = await self.session.execute(query)
+        posts = list(result.scalars().all())
+        return posts, total
 
 def get_post_repository(session: DbSessionDeps) -> PostRepository:
     return PostRepository(session)
