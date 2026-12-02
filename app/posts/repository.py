@@ -42,12 +42,12 @@ class PostRepository:
         posts = list(result.scalars().all())
         return posts, total
 
-    async def increment_likes(self, post: Post) -> Post:
-        update_query = update(Post).where(Post.id == post.id, Post.is_deleted.is_(False)).values(
+    async def increment_likes(self, post_id: int) -> Post | None:
+        update_query = update(Post).where(Post.id == post_id, Post.is_deleted.is_(False)).values(
             likes_count=Post.likes_count + 1).returning(Post)
-        await self.session.execute(update_query)
+
+        post = (await self.session.execute(update_query)).scalar_one_or_none()
         await self.session.commit()
-        await self.session.refresh(post)
         return post
 
 def get_post_repository(session: DbSessionDeps) -> PostRepository:

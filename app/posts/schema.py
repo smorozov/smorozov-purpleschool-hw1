@@ -43,8 +43,8 @@ class PostUpdateResponse(BaseModel):
     content: str | None = None
 
 class PostListRequestParams(BaseModel):
-    offset: int = Field(ge=0, description="Смещение начала списка", examples=[5])
-    limit: int = Field(ge=1, description="Количество элементов списка", examples=[20])
+    offset: int = Field(0, ge=0, description="Смещение начала списка", examples=[5])
+    limit: int = Field(20, ge=1, le=100, description="Количество элементов списка", examples=[20])
 
 class PostListResponse(BaseModel):
     items: list[PostGetResponse]

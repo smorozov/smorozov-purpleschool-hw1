@@ -47,11 +47,7 @@ class PostService:
         return await self.repository.list(offset=list_params.offset, limit=list_params.limit)
 
     async def like_post(self, post_id: int) -> Post | None:
-        post = await self.repository.get_by_id(post_id)
-        if post is None:
-            return None
-
-        return await self.repository.increment_likes(post)
+        return await self.repository.increment_likes(post_id)
 
 def get_post_service(repository: PostRepositoryDeps) -> PostService:
     return PostService(repository)
