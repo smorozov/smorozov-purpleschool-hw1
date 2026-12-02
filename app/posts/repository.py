@@ -15,7 +15,8 @@ class PostRepository:
         self.session = session
 
     async def get_by_id(self, post_id: int) -> Post | None:
-        return await self.session.get(Post, post_id)
+        query = select(Post).where(Post.id==post_id, Post.is_deleted.is_(False))
+        return (await self.session.execute(query)).scalar_one_or_none()
 
     async def save(self, post: Post) -> Post:
         self.session.add(post)
