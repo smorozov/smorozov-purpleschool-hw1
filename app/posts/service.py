@@ -48,10 +48,10 @@ class PostService:
 
     async def like_post(self, post_id: int) -> Post | None:
         post = await self.repository.get_by_id(post_id)
-        if post is None:
+        if post is None or post.is_deleted:
             return None
-        post.likes_count = post.likes_count + 1
-        return await self.repository.save(post)
+
+        return await self.repository.increment_likes(post)
 
 def get_post_service(repository: PostRepositoryDeps) -> PostService:
     return PostService(repository)

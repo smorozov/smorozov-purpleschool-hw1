@@ -2,7 +2,7 @@ import logging
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.sql.functions import count
 
 from app.core.db import DbSessionDeps
@@ -29,7 +29,7 @@ class PostRepository:
 
     async def list(self, offset: int = 0, limit: int = 20) -> tuple[list[Post], int]:
         count_query = select(count()).select_from(Post).where(Post.is_deleted==False)
-        count_query = count_query.offset(offset).limit(limit)
+        # count_query = count_query.offset(offset).limit(limit)
         query = select(Post).where(Post.is_deleted==False)
 
         total_result = await self.session.execute(count_query)
@@ -40,6 +40,14 @@ class PostRepository:
         result = await self.session.execute(query)
         posts = list(result.scalars().all())
         return posts, total
+
+    async def increment_likes(self, post: Post) -> Post:
+        update_query = update(Post).where(Post.id == post.id, Post.is_deleted.is_(False)).values(
+            likes_count=Post.likes_count + 1).returning(Post)
+        await self.session.execute(update_query)
+        await self.session.commit()
+        await self.session.refresh(post)
+        return post
 
 def get_post_repository(session: DbSessionDeps) -> PostRepository:
     return PostRepository(session)

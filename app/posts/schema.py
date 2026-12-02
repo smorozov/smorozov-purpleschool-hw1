@@ -25,7 +25,7 @@ class PostCreateRequest(BaseModel):
 
 
 class PostUpdateRequest(BaseModel):
-    content: Content | None = None
+    content: Content
 
 
 class PostCreateResponse(BaseModel):
