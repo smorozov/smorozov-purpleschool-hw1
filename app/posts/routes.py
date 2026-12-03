@@ -3,7 +3,6 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.posts.model import Post
 from app.posts.schema import (
     PostCreateRequest,
     PostCreateResponse,
