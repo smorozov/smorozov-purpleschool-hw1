@@ -1,21 +1,21 @@
-"""init
+"""create post
 
-Revision ID: 0a789796a5c1
+Revision ID: 3a43e1373e62
 Revises: 
-Create Date: 2026-11-28 21:48:12.313035
+Create Date: 2026-12-02 12:07:41.293873
 
 """
-from collections.abc import Sequence
-
-import sqlalchemy as sa
+from typing import Sequence, Union
 
 from alembic import op
+import sqlalchemy as sa
+
 
 # revision identifiers, used by Alembic.
-revision: str = '0a789796a5c1'
-down_revision: str | Sequence[str] | None = None
-branch_labels: str | Sequence[str] | None = None
-depends_on: str | Sequence[str] | None = None
+revision: str = '3a43e1373e62'
+down_revision: Union[str, Sequence[str], None] = None
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:

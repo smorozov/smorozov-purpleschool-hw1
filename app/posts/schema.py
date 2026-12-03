@@ -8,7 +8,7 @@ class PostPath(BaseModel):
     post_id: int = Field(gt=0, description="Идентификатор публикации", examples=[1])
 
 
-type TaskPathDeps = Annotated[PostPath, Depends()]
+type PostPathDeps = Annotated[PostPath, Depends()]
 
 
 Content = Annotated[
@@ -25,7 +25,7 @@ class PostCreateRequest(BaseModel):
 
 
 class PostUpdateRequest(BaseModel):
-    content: Content | None = None
+    content: Content
 
 
 class PostCreateResponse(BaseModel):
@@ -36,8 +36,18 @@ class PostCreateResponse(BaseModel):
 class PostGetResponse(BaseModel):
     id: int = Field(description="Идентификатор публикации", examples=[1])
     content: str
-
+    likes_count: int
 
 class PostUpdateResponse(BaseModel):
     id: int = Field(description="Идентификатор публикации", examples=[1])
     content: str | None = None
+
+class PostListRequestParams(BaseModel):
+    offset: int = Field(0, ge=0, description="Смещение начала списка", examples=[5])
+    limit: int = Field(20, ge=1, le=100, description="Количество элементов списка", examples=[20])
+
+class PostListResponse(BaseModel):
+    items: list[PostGetResponse]
+    total: int
+    offset: int
+    limit: int
