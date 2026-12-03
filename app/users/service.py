@@ -2,6 +2,7 @@ import logging
 from typing import Annotated
 
 from fastapi import Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
 
 from app.users.jwt import create_access_token
 from app.users.model import User
@@ -27,8 +28,12 @@ class UserService:
 
         hashed = hash_password(data.password)
         user = User(email=data.email, name=data.name, hashed_password=hashed)
-        saved_user = await self.user_repo.save(user)
-        return create_access_token(saved_user.id)
+        try:
+            saved_user = await self.user_repo.save(user)
+            return create_access_token(saved_user.id)
+        except IntegrityError:
+            raise HTTPException(400, "User already exists")
+
     
     async def authenticate(self, data: UserLoginRequest) -> str | None:
         user = await self.user_repo.get_by_email(data.email)
