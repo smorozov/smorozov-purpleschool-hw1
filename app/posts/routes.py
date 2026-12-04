@@ -60,13 +60,12 @@ async def get_post(service: PostServiceDeps, path: PostPathDeps):
 async def create_post(service: PostServiceDeps, data: PostCreateRequest, current_user: CurrentUserDeps):
     await check_debounce(current_user.id, time.time())
     post = await service.create(data, current_user.id)
+    user_requests[current_user.id] = time.time()
     return PostCreateResponse(id=post.id, content=post.content)
 
 async def check_debounce(user_id: int, current_time: float):
     if current_time - user_requests[user_id] < DEBOUNCE:
         raise HTTPException(429, "Too many requests")
-
-    user_requests[user_id] = current_time
 
 @router.patch(
     "/{post_id}",
@@ -119,7 +118,7 @@ async def get_post_list(service: PostServiceDeps, params: PostListRequestParams 
 
 @router.post(
     "/{post_id}/like",
-    response_model=PostGetResponse,
+    response_model=PostListItemResponse,
     responses=NOT_FOUND_RESPONSES,
     summary="Увеличивает число like",
     description="Увеличивает число like на 1 для публикации с указанным id"
@@ -139,8 +138,10 @@ async def like(service: PostServiceDeps, path: Annotated[PostPath, Depends(PostP
 )
 async def reply(service: PostServiceDeps, data: PostReplyRequest, path: Annotated[PostPath,Depends(PostPath)],
                 current_user: CurrentUserDeps):
+    await check_debounce(current_user.id, time.time())
     reply_post = await service.reply_post(path.post_id, data, current_user.id)
     if reply_post is None:
         raise HTTPException(status_code=404, detail="Parent post not found")
 
+    user_requests[current_user.id] = time.time()
     return PostReplyResponse(id=reply_post.id, content=reply_post.content)

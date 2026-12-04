@@ -61,9 +61,6 @@ class PostService:
         if post.parent_id is not None:
             raise HTTPException(status_code=400, detail="You can't reply to another reply")
 
-        if reply_author_id == post.author_id:
-            raise HTTPException(status_code=400, detail="You can't reply to your post")
-
         reply_post = Post(content=data.content, author_id=reply_author_id)
         reply_post.parent_id = post_id
         return await self.repository.save(reply_post)
