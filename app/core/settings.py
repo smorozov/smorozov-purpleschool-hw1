@@ -19,6 +19,9 @@ class AppSettings(BaseModel):
 class DatabaseSettings(BaseModel):
     url: str
 
+class AuthSettings(BaseModel):
+    secret: str
+    expire_minutes: int
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -28,6 +31,9 @@ class Settings(BaseSettings):
     )
     database_url: str
     database_url_sync: str
+    jwt_secret: str
+    jwt_expire_minutes: int
+    jwt_algorithm: str = "HS256"
 
     @property
     def app(self) -> AppSettings:
@@ -36,6 +42,10 @@ class Settings(BaseSettings):
     @property
     def db(self) -> DatabaseSettings:
         return DatabaseSettings(url=self.database_url)
+
+    @property
+    def auth(self) -> AuthSettings:
+        return AuthSettings(secret=self.jwt_secret, expire_minutes=self.jwt_expire_minutes)
 
     @field_validator("database_url")
     @classmethod
