@@ -32,11 +32,11 @@ class PostCreateResponse(BaseModel):
     id: int = Field(description="Идентификатор публикации", examples=[1])
     content: str
 
-
 class PostGetResponse(BaseModel):
     id: int = Field(description="Идентификатор публикации", examples=[1])
     content: str
     likes_count: int
+    replies: list[PostReplyResponse]
 
 class PostUpdateResponse(BaseModel):
     id: int = Field(description="Идентификатор публикации", examples=[1])
@@ -46,8 +46,20 @@ class PostListRequestParams(BaseModel):
     offset: int = Field(0, ge=0, description="Смещение начала списка", examples=[5])
     limit: int = Field(20, ge=1, le=100, description="Количество элементов списка", examples=[20])
 
+class PostListItemResponse(BaseModel):
+    id: int = Field(description="Идентификатор публикации", examples=[1])
+    content: str
+    likes_count: int
+
 class PostListResponse(BaseModel):
-    items: list[PostGetResponse]
+    items: list[PostListItemResponse]
     total: int
     offset: int
     limit: int
+
+class PostReplyRequest(BaseModel):
+    content: Content
+
+class PostReplyResponse(BaseModel):
+    id: int
+    content: str
