@@ -11,6 +11,9 @@ class UserRepository:
     def __init__(self, session: DbSessionDeps):
         self.session = session
 
+    async def get_by_id(self, user_id: int):
+        return await self.session.get(User, user_id)
+
     async def get_by_email(self, email: str) -> User | None:
         result = await self.session.execute(
             select(User).where(User.email == email)

@@ -21,6 +21,9 @@ class UserService:
     def __init__(self, user_repo: UserRepositoryDeps):
         self.user_repo = user_repo
 
+    async def get(self, user_id: int) -> User:
+        return await self.user_repo.get_by_id(user_id)
+
     async def create(self, data: UserRegisterRequest) -> str:
         user = await self.user_repo.get_by_email(data.email)
         if user:

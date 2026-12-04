@@ -28,7 +28,7 @@ class PostRepository:
         await self.session.delete(post)
         await self.session.commit()
 
-    async def list(self, offset: int = 0, limit: int = 20) -> tuple[list[Post], int]:
+    async def get_list(self, offset: int = 0, limit: int = 20) -> tuple[list[Post], int]:
         count_query = select(count()).select_from(Post).where(Post.is_deleted==False)
         # count_query = count_query.offset(offset).limit(limit)
         query = select(Post).where(Post.is_deleted==False)
@@ -49,6 +49,11 @@ class PostRepository:
         post = (await self.session.execute(update_query)).scalar_one_or_none()
         await self.session.commit()
         return post
+
+    async def get_replies(self, post_id: int) -> list[Post]:
+        query = select(Post).where(Post.parent_id == post_id, Post.is_deleted.is_(False))
+        result = await self.session.scalars(query)
+        return list(result)
 
 def get_post_repository(session: DbSessionDeps) -> PostRepository:
     return PostRepository(session)
