@@ -24,3 +24,7 @@ class UserLoginRequest(BaseModel):
 
 class JWTResponse(BaseModel):
     token: str
+
+class MeResponse(BaseModel):
+    email: str
+    name: str
